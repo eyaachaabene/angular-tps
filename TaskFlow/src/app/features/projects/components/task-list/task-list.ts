@@ -23,8 +23,8 @@ export class TaskList implements OnInit {
   users = signal<User[]>([]);
 
   assigneeNameOf(task: Task): string {
-    return this.users().find((user) => user.id === task.assigneeId)?.name ?? 'Non assignée';
-  }
+  return this.users().find(user => String(user.id) === String(task.assigneeId))?.name ?? 'Non assignée';
+}
 
   ngOnInit(): void {
     // Subscribe to load the users used by the assignee lookup.

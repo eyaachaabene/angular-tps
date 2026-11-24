@@ -1,0 +1,21 @@
+<div class="fixed top-4 right-4 z-50 space-y-2">
+  @for (notification of notifications.notifications(); track notification.id) {
+    <div
+      class="flex max-w-sm items-center justify-between gap-4 rounded-lg px-4 py-3 text-white shadow-lg"
+      [ngClass]="{
+        'bg-green-600': notification.type === 'success',
+        'bg-blue-600': notification.type === 'info',
+        'bg-red-600': notification.type === 'error'
+      }"
+      role="status"
+    >
+      <span>{{ notification.message }}</span>
+      <button
+        type="button"
+        class="text-xl leading-none"
+        aria-label="Fermer la notification"
+        (click)="notifications.dismiss(notification.id)"
+      >×</button>
+    </div>
+  }
+</div>

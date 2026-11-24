@@ -1,4 +1,5 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import type { Project } from '../../../projects/models/project.model';
 import { ProjectService } from '../../../../core/services/project.service';
@@ -14,8 +15,9 @@ import { UserCard } from '../user-card/user-card';
   templateUrl: './user-list.html',
 })
 export class UserList implements OnInit {
-  private readonly userService = inject(UserService);
+  readonly userService = inject(UserService);
   private readonly projectService = inject(ProjectService);
+  private readonly destroyRef = inject(DestroyRef);
 
   users = signal<User[]>([]);
   projects = signal<Project[]>([]);
@@ -32,8 +34,10 @@ export class UserList implements OnInit {
     this.userService.getUsers().subscribe((users) => {
       this.users.set(users);
     });
-    this.projectService.getProjects().subscribe((projects) => {
-      this.projects.set(projects);
-    });
+    console.log('UserList → ProjectService id =', this.projectService.id);
+    this.projectService
+      .getProjects()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((projects) => this.projects.set(projects));
   }
 }

@@ -3,12 +3,15 @@ import {
   DatePipe,
   DecimalPipe,
   KeyValuePipe,
+  NgClass,
   NgStyle,
   PercentPipe,
   SlicePipe,
   UpperCasePipe,
 } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { FavoritesService } from '../../../../core/services/favorites.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
 import type { Project } from '../../models/project.model';
 import type { TaskDelete, TaskFilter, TaskPriority, TaskStatusChange } from '../../models/task.model';
@@ -21,6 +24,7 @@ import { TaskList } from '../task-list/task-list';
     DecimalPipe,
     HighlightDirective,
     KeyValuePipe,
+    NgClass,
     NgStyle,
     PercentPipe,
     SlicePipe,
@@ -32,9 +36,12 @@ import { TaskList } from '../task-list/task-list';
   templateUrl: './project-card.html',
 })
 export class ProjectCard {
+  protected readonly favorites = inject(FavoritesService);
+  private readonly notifications = inject(NotificationService);
   project = input.required<Project>();
   taskFilter = input<TaskFilter>('Toutes');
   projectSelected = output<Project>();
+  projectDelete = output<number>();
   taskStatusChange = output<TaskStatusChange>();
   taskDelete = output<TaskDelete>();
 
@@ -72,5 +79,13 @@ export class ProjectCard {
 
   selectProject(): void {
     this.projectSelected.emit(this.project());
+  }
+
+  toggleFavorite(): void {
+    this.favorites.toggle(this.project().id);
+    this.notifications.show(
+      this.favorites.isFavorite(this.project().id) ? 'Ajouté aux favoris' : 'Retiré des favoris',
+      'success',
+    );
   }
 }

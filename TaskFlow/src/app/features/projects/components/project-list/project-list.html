@@ -32,9 +32,16 @@
     <p class="mt-6 text-sm text-slate-500">{{ filteredProjects().length }} projet(s)</p>
   </header>
 
-  @if (filteredProjects().length === 0) {
+  @if (projectService.loading()) {
+    <p>Chargement...</p>
+  }
+  @if (projectService.error(); as message) {
+    <p class="text-red-600">{{ message }}</p>
+  }
+
+  @if (!projectService.loading() && filteredProjects().length === 0) {
     <app-empty-state />
-  } @else {
+  } @else if (!projectService.loading()) {
     <section class="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Liste des projets">
       @for (project of filteredProjects(); track project.id) {
         <app-project-card
@@ -43,6 +50,7 @@
           (projectSelected)="onProjectSelected($event)"
           (taskStatusChange)="onTaskStatusChange($event)"
           (taskDelete)="onTaskDelete($event)"
+          (projectDelete)="onProjectDelete($event)"
         />
       }
     </section>
