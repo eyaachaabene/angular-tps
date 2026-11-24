@@ -1,0 +1,187 @@
+<!--
+  TEMPLATE-DRIVEN FORM : la logique est dans le template.
+  - #form="ngForm"   : récupère l'état global du formulaire (valid, invalid, touched...)
+  - (ngSubmit)       : déclenche onSubmit() (et non le submit natif du navigateur)
+  - [(ngModel)]      : synchronise chaque champ avec une propriété de `model`
+  - ngModelGroup     : regroupe des champs ; chaque groupe a son propre état
+  - novalidate       : on laisse Angular, pas le navigateur, afficher les erreurs
+-->
+<form
+  #form="ngForm"
+  novalidate
+  (ngSubmit)="onSubmit(form)"
+  class="space-y-5 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700 sm:p-6"
+>
+  <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
+    {{ isEditMode ? 'Modifier le projet' : 'Nouveau projet' }}
+  </h2>
+
+  <!-- ===== Groupe 1 : informations générales ===== -->
+  <fieldset ngModelGroup="general" #general="ngModelGroup" class="space-y-4">
+    <legend class="mb-1 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+      Informations générales
+      <span
+        class="rounded-full px-2 py-0.5 text-xs font-semibold"
+        [ngClass]="general.valid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
+      >{{ general.valid ? 'valide' : 'incomplet' }}</span>
+    </legend>
+
+    <!-- Nom : obligatoire, 3 caractères minimum -->
+    <div>
+      <label for="project-name" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Nom du projet</label>
+      <input
+        id="project-name"
+        name="name"
+        type="text"
+        required
+        minlength="3"
+        [(ngModel)]="model.name"
+        #name="ngModel"
+        class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+        [ngClass]="
+          name.invalid && (name.touched || name.dirty)
+            ? 'border-red-500 focus:ring-red-500/20'
+            : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
+        "
+      />
+      @if (name.invalid && (name.touched || name.dirty)) {
+        <p class="mt-1 text-xs text-red-600">
+          @if (name.errors?.['required']) { Le nom est obligatoire. }
+          @else if (name.errors?.['minlength']) {
+            Minimum 3 caractères ({{ name.errors?.['minlength'].actualLength }}/3).
+          }
+        </p>
+      }
+    </div>
+
+    <!-- Description : obligatoire, 10 caractères minimum -->
+    <div>
+      <label for="project-description" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Description</label>
+      <textarea
+        id="project-description"
+        name="description"
+        rows="3"
+        required
+        minlength="10"
+        [(ngModel)]="model.description"
+        #description="ngModel"
+        class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+        [ngClass]="
+          description.invalid && (description.touched || description.dirty)
+            ? 'border-red-500 focus:ring-red-500/20'
+            : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
+        "
+      ></textarea>
+      @if (description.invalid && (description.touched || description.dirty)) {
+        <p class="mt-1 text-xs text-red-600">
+          @if (description.errors?.['required']) { La description est obligatoire. }
+          @else if (description.errors?.['minlength']) {
+            Minimum 10 caractères ({{ description.errors?.['minlength'].actualLength }}/10).
+          }
+        </p>
+      }
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <!-- Statut : obligatoire -->
+      <div>
+        <label for="project-status" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Statut</label>
+        <select
+          id="project-status"
+          name="status"
+          required
+          [(ngModel)]="model.status"
+          #status="ngModel"
+          class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+          [ngClass]="
+            status.invalid && (status.touched || status.dirty)
+              ? 'border-red-500 focus:ring-red-500/20'
+              : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
+          "
+        >
+          <option value="" disabled>-- Choisir un statut --</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+        @if (status.invalid && (status.touched || status.dirty)) {
+          <p class="mt-1 text-xs text-red-600">Le statut est obligatoire.</p>
+        }
+      </div>
+
+      <!-- Date de début : obligatoire -->
+      <div>
+        <label for="project-start" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Date de début</label>
+        <input
+          id="project-start"
+          name="startDate"
+          type="date"
+          required
+          [(ngModel)]="model.startDate"
+          #startDate="ngModel"
+          class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+          [ngClass]="
+            startDate.invalid && (startDate.touched || startDate.dirty)
+              ? 'border-red-500 focus:ring-red-500/20'
+              : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
+          "
+        />
+        @if (startDate.invalid && (startDate.touched || startDate.dirty)) {
+          <p class="mt-1 text-xs text-red-600">La date de début est obligatoire.</p>
+        }
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- ===== Groupe 2 : informations financières ===== -->
+  <fieldset ngModelGroup="finance" #finance="ngModelGroup" class="space-y-4">
+    <legend class="mb-1 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+      Informations financières
+      <span
+        class="rounded-full px-2 py-0.5 text-xs font-semibold"
+        [ngClass]="finance.valid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
+      >{{ finance.valid ? 'valide' : 'incomplet' }}</span>
+    </legend>
+
+    <!-- Budget : obligatoire, strictement supérieur à 0 -->
+    <div>
+      <label for="project-budget" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Budget (TND)</label>
+      <input
+        id="project-budget"
+        name="budget"
+        type="number"
+        required
+        min="0.01"
+        step="any"
+        [(ngModel)]="model.budget"
+        #budget="ngModel"
+        class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+        [ngClass]="
+          budget.invalid && (budget.touched || budget.dirty)
+            ? 'border-red-500 focus:ring-red-500/20'
+            : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
+        "
+      />
+      @if (budget.invalid && (budget.touched || budget.dirty)) {
+        <p class="mt-1 text-xs text-red-600">
+          @if (budget.errors?.['required']) { Le budget est obligatoire. }
+          @else if (budget.errors?.['min']) { Le budget doit être supérieur à 0. }
+        </p>
+      }
+    </div>
+  </fieldset>
+
+  <div class="flex flex-wrap gap-2">
+    <!-- Bouton désactivé tant que le formulaire est invalide -->
+    <button
+      type="submit"
+      [disabled]="form.invalid"
+      class="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+    >{{ isEditMode ? 'Modifier le projet' : 'Ajouter le projet' }}</button>
+    <button
+      type="button"
+      (click)="cancel.emit()"
+      class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+    >Annuler</button>
+  </div>
+</form>

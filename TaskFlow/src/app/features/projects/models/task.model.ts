@@ -23,3 +23,12 @@ export interface Task {
   dueDate?: string;
   description?: string;
 }
+
+// Données saisies dans TaskForm (TP6) : une tâche sans id.
+export type TaskInput = Omit<Task, 'id'>;
+
+// Demande de modification d'une tâche, remontée de TaskItem jusqu'à ProjectList.
+export interface TaskEdit {
+  projectId: number;
+  task: Task;
+}

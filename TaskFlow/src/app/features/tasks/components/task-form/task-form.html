@@ -1,0 +1,131 @@
+<!--
+  REACTIVE FORM : la logique est dans la classe (FormGroup / FormControl / Validators).
+  - [formGroup]      : relie le <form> au FormGroup `form` de la classe
+  - formControlName  : relie chaque champ à son FormControl
+  - (ngSubmit)       : appelle onSubmit()
+-->
+<form
+  [formGroup]="form"
+  novalidate
+  (ngSubmit)="onSubmit()"
+  class="space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700 sm:p-6"
+>
+  <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
+    {{ isEditMode ? 'Modifier la tâche' : 'Nouvelle tâche' }}
+  </h2>
+
+  <!-- Titre : obligatoire, 3 caractères minimum -->
+  <div>
+    <label for="task-title" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Titre</label>
+    <input
+      id="task-title"
+      type="text"
+      formControlName="title"
+      class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+      [ngClass]="showError('title') ? 'border-red-500 focus:ring-red-500/20' : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'"
+    />
+    @if (showError('title')) {
+      <p class="mt-1 text-xs text-red-600">
+        @if (form.controls.title.errors?.['required']) { Le titre est obligatoire. }
+        @else if (form.controls.title.errors?.['minlength']) { Minimum 3 caractères. }
+      </p>
+    }
+  </div>
+
+  <!-- Description : facultative, 200 caractères maximum -->
+  <div>
+    <label for="task-description" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Description</label>
+    <textarea
+      id="task-description"
+      rows="3"
+      formControlName="description"
+      class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+      [ngClass]="showError('description') ? 'border-red-500 focus:ring-red-500/20' : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'"
+    ></textarea>
+    <p class="mt-1 text-xs" [ngClass]="showError('description') ? 'text-red-600' : 'text-slate-500'">
+      {{ form.controls.description.value.length }}/200
+      @if (form.controls.description.errors?.['maxlength']) { — 200 caractères maximum. }
+    </p>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <!-- Priorité : obligatoire -->
+    <div>
+      <label for="task-priority" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Priorité</label>
+      <select
+        id="task-priority"
+        formControlName="priority"
+        class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+        [ngClass]="showError('priority') ? 'border-red-500 focus:ring-red-500/20' : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'"
+      >
+        @for (p of priorities; track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+      @if (showError('priority')) {
+        <p class="mt-1 text-xs text-red-600">La priorité est obligatoire.</p>
+      }
+    </div>
+
+    <!-- Statut : obligatoire -->
+    <div>
+      <label for="task-status" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Statut</label>
+      <select
+        id="task-status"
+        formControlName="status"
+        class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+        [ngClass]="showError('status') ? 'border-red-500 focus:ring-red-500/20' : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'"
+      >
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+      @if (showError('status')) {
+        <p class="mt-1 text-xs text-red-600">Le statut est obligatoire.</p>
+      }
+    </div>
+
+    <!-- Date d'échéance : obligatoire -->
+    <div>
+      <label for="task-due" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Date d'échéance</label>
+      <input
+        id="task-due"
+        type="date"
+        formControlName="dueDate"
+        class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
+        [ngClass]="showError('dueDate') ? 'border-red-500 focus:ring-red-500/20' : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'"
+      />
+      @if (showError('dueDate')) {
+        <p class="mt-1 text-xs text-red-600">La date d'échéance est obligatoire.</p>
+      }
+    </div>
+
+    <!-- Utilisateur assigné : facultatif, liste fournie par UserService -->
+    <div>
+      <label for="task-assignee" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Utilisateur assigné</label>
+      <select
+        id="task-assignee"
+        formControlName="assigneeId"
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 dark:bg-slate-900 dark:text-slate-100"
+      >
+        <option [ngValue]="null">Non assignée</option>
+        @for (u of users(); track u.id) {
+          <option [ngValue]="u.id">{{ u.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <button
+      type="submit"
+      [disabled]="form.invalid"
+      class="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+    >{{ isEditMode ? 'Modifier la tâche' : 'Ajouter la tâche' }}</button>
+    <button
+      type="button"
+      (click)="cancel.emit()"
+      class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+    >Annuler</button>
+  </div>
+</form>

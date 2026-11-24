@@ -14,7 +14,7 @@ import { FavoritesService } from '../../../../core/services/favorites.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
 import type { Project } from '../../models/project.model';
-import type { TaskDelete, TaskFilter, TaskPriority, TaskStatusChange } from '../../models/task.model';
+import type { TaskDelete, TaskEdit, TaskFilter, TaskPriority, TaskStatusChange } from '../../models/task.model';
 import { TaskList } from '../task-list/task-list';
 
 @Component({
@@ -44,6 +44,9 @@ export class ProjectCard {
   projectDelete = output<number>();
   taskStatusChange = output<TaskStatusChange>();
   taskDelete = output<TaskDelete>();
+  taskEdit = output<TaskEdit>();
+  taskAdd = output<number>();
+  projectEdit = output<Project>();
 
   completedCount = computed(() => this.project().tasks.filter((task) => task.status === 'Terminé').length);
   visibleTasks = computed(() => {
