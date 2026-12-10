@@ -1,6 +1,6 @@
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { TaskItem } from '../task-item/task-item';
-import type { Task, TaskDelete, TaskEdit, TaskStatusChange } from '../../models/task.model';
+import type { Task, TaskDelete, TaskStatusChange } from '../../models/task.model';
 import { UserService } from '../../../../core/services/user.service';
 import type { User } from '../../../users/models/user.model';
 
@@ -17,7 +17,6 @@ export class TaskList implements OnInit {
   editable = input(true);
   taskStatusChange = output<TaskStatusChange>();
   taskDelete = output<TaskDelete>();
-  taskEdit = output<TaskEdit>();
 
   private readonly userService = inject(UserService);
 

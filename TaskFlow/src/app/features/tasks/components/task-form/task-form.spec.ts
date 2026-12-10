@@ -5,6 +5,9 @@ import { UserService } from '../../../../core/services/user.service';
 import type { Task, TaskInput } from '../../../projects/models/task.model';
 import { TaskForm } from './task-form';
 
+const shift = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const future = shift(30);
+
 const users = [
   { id: 1, name: 'Amira Ben Salah', email: 'a@x.tn', role: 'Développeur' as const, active: true },
   { id: 2, name: 'Sarra Trabelsi', email: 's@x.tn', role: 'Designer' as const, active: false },
@@ -71,15 +74,17 @@ describe('TaskForm (reactive)', () => {
     expect(text()).toContain('Le titre est obligatoire');
   });
 
-  it('soumission valide : getRawValue() émis, assigné facultatif, puis reset', async () => {
+  it('soumission valide : getRawValue() émis, assigné facultatif, reset par le parent', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     await type(fixture, '#task-title', ' Nouvelle tâche ');
-    await type(fixture, '#task-due', '2026-12-24');
+    await type(fixture, '#task-due', future);
     expect(button().disabled).toBe(false);
     fixture.componentInstance.onSubmit();
     expect(saved).toEqual([
-      { title: 'Nouvelle tâche', description: undefined, priority: 'Moyenne', status: 'En attente', dueDate: '2026-12-24', assigneeId: undefined },
+      { title: 'Nouvelle tâche', description: undefined, priority: 'Moyenne', status: 'En attente', dueDate: future, assigneeId: undefined },
     ]);
+    expect(fixture.componentInstance.form.getRawValue().title).toBe(' Nouvelle tâche ');// pas de reset automatique
+    fixture.componentInstance.resetForm(); // appelé par le parent après succès
     expect(fixture.componentInstance.form.getRawValue().title).toBe('');
     expect(log).toHaveBeenCalled();
     log.mockRestore();
@@ -87,7 +92,7 @@ describe('TaskForm (reactive)', () => {
 
   it('assigné : [ngValue] renvoie un nombre', async () => {
     await type(fixture, '#task-title', 'Tâche X');
-    await type(fixture, '#task-due', '2026-12-24');
+    await type(fixture, '#task-due', future);
     const select = fixture.nativeElement.querySelector('#task-assignee') as HTMLSelectElement;
     select.selectedIndex = 1; // Amira
     select.dispatchEvent(new Event('change'));
@@ -108,5 +113,59 @@ describe('TaskForm (reactive)', () => {
     expect(button().disabled).toBe(false);
     fixture.componentInstance.onSubmit();
     expect(saved[0].assigneeId).toBe(2);
+  });
+
+  it('validateur : titre composé uniquement d\'espaces refusé', async () => {
+    await type(fixture, '#task-title', '     ');
+    expect(text()).toContain('uniquement des espaces');
+  });
+
+  it('validateur : date passée refusée, date future acceptée, message rouge', async () => {
+    await type(fixture, '#task-title', 'Tâche valide');
+    await type(fixture, '#task-due', shift(-1));
+    expect(text()).toContain('ne peut pas être dans le passé');
+    expect(button().disabled).toBe(true);
+    await type(fixture, '#task-due', shift(0)); // aujourd'hui : accepté
+    expect(text()).not.toContain('dans le passé');
+    expect(button().disabled).toBe(false);
+  });
+
+  it('validateur de groupe : « Terminé » sans échéance → erreur de formulaire', async () => {
+    await type(fixture, '#task-title', 'Tâche valide');
+    await type(fixture, '#task-status', 'Terminé');
+    expect(fixture.componentInstance.form.errors).toEqual({ doneNeedsDueDate: true });
+    expect(text()).toContain('doit avoir une date d\'échéance');
+    await type(fixture, '#task-due', future);
+    expect(fixture.componentInstance.form.errors).toBeNull();
+    expect(text()).not.toContain('doit avoir une date');
+  });
+
+  it('modification : la date passée d\'origine reste tolérée', async () => {
+    fixture.componentRef.setInput('task', task); // dueDate 2026-10-02 (passée)
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.form.controls.dueDate.valid).toBe(true);
+    await type(fixture, '#task-due', shift(-3)); // une AUTRE date passée est refusée
+    expect(fixture.componentInstance.form.controls.dueDate.errors).toEqual({ pastDate: true });
+  });
+
+  it('chargement : bouton désactivé + indicateur ; erreur serveur affichée', async () => {
+    await type(fixture, '#task-title', 'Tâche valide');
+    await type(fixture, '#task-due', future);
+    fixture.componentRef.setInput('saving', true);
+    fixture.componentRef.setInput('error', 'Serveur injoignable.');
+    fixture.detectChanges();
+    expect(button().disabled).toBe(true);
+    expect(text()).toContain('Enregistrement…');
+    expect(text()).toContain('Serveur injoignable.');
+    expect(fixture.nativeElement.querySelector('.animate-spin')).not.toBeNull();
+    fixture.componentInstance.onSubmit();
+    expect(saved).toEqual([]); // pas de double envoi
+  });
+
+  it('astérisques sur les champs obligatoires et indication « valide »', async () => {
+    expect(fixture.nativeElement.querySelectorAll('label .text-red-600').length).toBe(4);
+    await type(fixture, '#task-title', 'Tâche valide');
+    expect((fixture.nativeElement.querySelector('#task-title') as HTMLElement).className).toContain('border-emerald-500');
   });
 });

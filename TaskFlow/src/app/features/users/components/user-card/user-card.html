@@ -5,7 +5,9 @@
         {{ user().name | initials }}
       </span>
       <div>
-        <h2 class="text-lg font-bold text-slate-900">{{ user().name | titlecase }}</h2>
+        <h2 class="text-lg font-bold text-slate-900">
+          <a [routerLink]="['/users', user().id]" class="hover:text-emerald-700 hover:underline">{{ user().name | titlecase }}</a>
+        </h2>
         <p class="mt-1 text-sm text-slate-600">{{ user().email | lowercase }}</p>
         <p class="mt-2 text-sm font-medium text-slate-700">{{ user().role }}</p>
       </div>

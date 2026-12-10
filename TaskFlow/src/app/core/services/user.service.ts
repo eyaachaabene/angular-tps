@@ -35,6 +35,14 @@ export class UserService {
     );
   }
 
+  // TP7 (bonus) : vrai si un utilisateur enregistré possède cette adresse (comparaison sans casse).
+  emailExists(email: string): Observable<boolean> {
+    const wanted = email.trim().toLowerCase();
+    return this.http
+      .get<User[]>(this.apiUrl)
+      .pipe(map((users) => users.some((user) => user.email.toLowerCase() === wanted)));
+  }
+
   private load(): void {
     this.loading.set(true);
     this.error.set(null);

@@ -1,5 +1,6 @@
 import { NgClass, NgStyle, LowerCasePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 import type { Project } from '../../../projects/models/project.model';
@@ -9,7 +10,7 @@ import type { User, UserRole } from '../../models/user.model';
 import { UserProjectGroup } from '../user-project-group/user-project-group';
 
 @Component({
-  imports: [EmptyState, HighlightDirective, InitialsPipe, LowerCasePipe, NgClass, NgStyle, TitleCasePipe, UserProjectGroup],
+  imports: [EmptyState, HighlightDirective, InitialsPipe, LowerCasePipe, NgClass, NgStyle, RouterLink, TitleCasePipe, UserProjectGroup],
   standalone: true,
   selector: 'app-user-card',
   templateUrl: './user-card.html',

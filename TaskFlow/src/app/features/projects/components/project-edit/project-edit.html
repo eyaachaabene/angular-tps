@@ -1,0 +1,16 @@
+<div class="mx-auto max-w-xl space-y-4">
+  @if (project(); as project) {
+    <a [routerLink]="['/projects', project.id]" class="text-sm font-semibold text-emerald-700 hover:underline">← Retour au détail</a>
+    <app-project-form
+      [project]="project"
+      [saving]="saving()"
+      [error]="error()"
+      (save)="onSave(project, $event)"
+      (cancel)="onCancel()"
+    />
+  } @else if (projectService.loading()) {
+    <p class="text-sm text-slate-600">Chargement…</p>
+  } @else {
+    <app-not-found />
+  }
+</div>

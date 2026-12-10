@@ -42,7 +42,7 @@ describe('ProjectForm (template-driven)', () => {
   it('création : formulaire vide, bouton désactivé, libellé "Ajouter le projet"', () => {
     expect(button().disabled).toBe(true);
     expect(button().textContent).toContain('Ajouter le projet');
-    expect(text()).not.toContain('obligatoire'); // pas d'erreur avant interaction
+    expect(text()).not.toContain('est obligatoire'); // pas d'erreur avant interaction
   });
 
   it('affiche les erreurs adaptées après interaction (touched/dirty)', async () => {
@@ -74,9 +74,15 @@ describe('ProjectForm (template-driven)', () => {
       { name: 'Mon projet', description: 'Une description assez longue', status: 'En cours', startDate: '2026-12-01', budget: 2500 },
     ]);
     expect(log).toHaveBeenCalled();
+    // pas de reset automatique : la saisie est conservée tant que le parent n'a pas confirmé l'enregistrement
+    expect((fixture.nativeElement.querySelector('#project-name') as HTMLInputElement).value).toBe('  Mon projet ');
+    fixture.componentInstance.resetForm();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
     expect((fixture.nativeElement.querySelector('#project-name') as HTMLInputElement).value).toBe('');
     expect(button().disabled).toBe(true);
-    expect(text()).not.toContain('obligatoire'); // formulaire remis à l'état "intact"
+    expect(text()).not.toContain('est obligatoire'); // formulaire remis à l'état "intact"
     log.mockRestore();
   });
 

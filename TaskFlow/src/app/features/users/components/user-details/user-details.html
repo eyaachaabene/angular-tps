@@ -1,0 +1,50 @@
+<section class="mx-auto max-w-3xl space-y-6">
+  <a routerLink="/users" class="text-sm font-semibold text-emerald-700 hover:underline">← Retour aux utilisateurs</a>
+
+  @if (user(); as user) {
+    <article class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <span
+            class="flex h-14 w-14 items-center justify-center rounded-full text-lg font-semibold text-white"
+            [ngStyle]="{ backgroundColor: roleColors[user.role] }"
+          >{{ user.name | initials }}</span>
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">{{ user.name }}</h1>
+            <p class="text-sm text-slate-600 dark:text-slate-300">{{ user.email }}</p>
+            <p class="mt-1 text-sm font-medium text-slate-700 dark:text-slate-200">{{ user.role }}</p>
+          </div>
+        </div>
+        <span
+          class="rounded-full px-3 py-1 text-xs font-semibold"
+          [class]="user.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'"
+        >{{ user.active ? 'Actif' : 'Inactif' }}</span>
+      </div>
+
+      <p class="mt-5 text-sm text-slate-600 dark:text-slate-300">
+        {{ taskCount() }} tâche(s) assignée(s), dont {{ doneCount() }} terminée(s).
+      </p>
+    </article>
+
+    <div class="space-y-4">
+      @for (group of groups(); track group.project.id) {
+        <app-user-project-group [projectName]="group.project.name" [tasks]="group.tasks" />
+      } @empty {
+        <p class="rounded-md bg-slate-50 px-3 py-4 text-sm text-slate-500">Aucune tâche assignée.</p>
+      }
+    </div>
+  } @else if (loading()) {
+    <p class="text-sm text-slate-600">Chargement…</p>
+  } @else {
+    <app-not-found />
+  }
+
+  <nav class="flex justify-between text-sm font-semibold text-emerald-700" aria-label="Navigation entre utilisateurs">
+    @if (previousId(); as previous) {
+      <a [routerLink]="['/users', previous]" class="hover:underline">← Utilisateur précédent</a>
+    } @else {
+      <span></span>
+    }
+    <a [routerLink]="['/users', nextId()]" class="hover:underline">Utilisateur suivant →</a>
+  </nav>
+</section>

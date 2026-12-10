@@ -1,0 +1,12 @@
+@if (task(); as task) {
+  <app-task-form
+    [task]="task"
+    [projectName]="projectName()"
+    [saving]="saving()"
+    [error]="error()"
+    (save)="onSave(task, $event)"
+    (cancel)="backToProject()"
+  />
+} @else {
+  <p class="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">Tâche introuvable dans ce projet.</p>
+}

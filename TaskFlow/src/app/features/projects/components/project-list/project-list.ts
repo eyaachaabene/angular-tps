@@ -1,19 +1,18 @@
-import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, linkedSignal, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import type { Project, ProjectInput } from '../../models/project.model';
-import type { Task, TaskDelete, TaskEdit, TaskFilter, TaskInput, TaskStatusChange } from '../../models/task.model';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import type { Project } from '../../models/project.model';
+import type { TaskDelete, TaskFilter, TaskStatusChange } from '../../models/task.model';
 import { ProjectService } from '../../../../core/services/project.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { RecentProjectsService } from '../../../../core/services/recent-projects.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { TaskForm } from '../../../tasks/components/task-form/task-form';
 import { ProjectCard } from '../project-card/project-card';
-import { ProjectForm } from '../project-form/project-form';
 
 @Component({
-  imports: [EmptyState, FormsModule, NgClass, ProjectCard, ProjectForm, TaskForm],
+  imports: [EmptyState, FormsModule, NgClass, ProjectCard, RouterLink],
   standalone: true,
   selector: 'app-project-list',
   templateUrl: './project-list.html',
@@ -23,6 +22,8 @@ export class ProjectList implements OnInit {
   private readonly notifications = inject(NotificationService);
   private readonly recentProjects = inject(RecentProjectsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly projectErrorEffect = effect(() => {
     const message = this.projectService.error();
     if (message) {
@@ -31,15 +32,13 @@ export class ProjectList implements OnInit {
   });
 
   projects = signal<Project[]>([]);
-  searchTerm = signal('');
+  // TP7 : la recherche vit dans l'URL (?q=site). Le query param arrive dans l'input q()
+  // (withComponentInputBinding) ; searchTerm en dérive et se resynchronise si l'URL change (retour arrière, rechargement).
+  q = input<string | undefined>();
+  searchTerm = linkedSignal(() => this.q() ?? '');
   taskFilter = signal<TaskFilter>('Toutes');
   filters: TaskFilter[] = ['Toutes', 'En cours', 'Terminé'];
 
-  // ---- TP6 : état d'affichage des formulaires ----
-  // projectForm : null = fermé ; { project: undefined } = création ; { project } = modification.
-  projectForm = signal<{ project?: Project } | null>(null);
-  // taskForm : null = fermé ; { projectId } = ajout ; { projectId, task } = modification.
-  taskForm = signal<{ projectId: number; task?: Task } | null>(null);
   filteredProjects = computed(() => {
     const search = this.searchTerm().trim().toLocaleLowerCase();
     return this.projects().filter((project) =>
@@ -69,57 +68,15 @@ export class ProjectList implements OnInit {
     this.projectService.deleteTask(change);
   }
 
-  openProjectForm(project?: Project): void {
-    this.taskForm.set(null);
-    this.projectForm.set({ project });
-  }
-
-  openTaskForm(projectId: number, task?: Task): void {
-    this.projectForm.set(null);
-    this.taskForm.set({ projectId, task });
-  }
-
-  closeForms(): void {
-    this.projectForm.set(null);
-    this.taskForm.set(null);
-  }
-
-  // Le formulaire a émis des données valides : on les enregistre via le service (HTTP).
-  onProjectSave(value: ProjectInput): void {
-    const editing = this.projectForm()?.project;
-    const request$ = editing
-      ? this.projectService.updateProject(editing.id, value)
-      : this.projectService.addProject(value);
-
-    request$.subscribe({
-      next: () => {
-        this.notifications.show(editing ? 'Projet modifié' : 'Projet ajouté', 'success');
-        this.closeForms();
-      },
-      error: () => this.notifications.show("Échec de l'enregistrement du projet (API indisponible ?)", 'error'),
+  // Chaque frappe met à jour le query param ?q= (replaceUrl : l'historique n'est pas pollué).
+  onSearch(term: string): void {
+    this.searchTerm.set(term);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: term || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
-  }
-
-  onTaskSave(value: TaskInput): void {
-    const state = this.taskForm();
-    if (!state) {
-      return;
-    }
-    const request$ = state.task
-      ? this.projectService.updateTask(state.projectId, state.task.id, value)
-      : this.projectService.addTask(state.projectId, value);
-
-    request$.subscribe({
-      next: () => {
-        this.notifications.show(state.task ? 'Tâche modifiée' : 'Tâche ajoutée', 'success');
-        this.closeForms();
-      },
-      error: () => this.notifications.show("Échec de l'enregistrement de la tâche (API indisponible ?)", 'error'),
-    });
-  }
-
-  onTaskEdit(edit: TaskEdit): void {
-    this.openTaskForm(edit.projectId, edit.task);
   }
 
   onProjectDelete(id: number): void {

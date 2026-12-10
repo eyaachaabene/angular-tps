@@ -24,6 +24,9 @@ export class ProjectForm {
   // Mode création : aucun projet reçu. Mode modification : le parent passe le projet à éditer.
   project = input<Project | undefined>();
   // Les données validées remontent au parent (le formulaire n'enregistre rien lui-même).
+  // Enregistrement en cours / erreur du serveur : fournis par le parent (TP6 Partie 6).
+  saving = input(false);
+  error = input<string | null>(null);
   save = output<ProjectInput>();
   cancel = output<void>();
 
@@ -48,7 +51,7 @@ export class ProjectForm {
 
   onSubmit(form: NgForm): void {
     // 1. Vérifier que le formulaire est valide avant de poursuivre.
-    if (form.invalid) {
+    if (form.invalid || this.saving()) {
       form.form.markAllAsTouched(); // fait apparaître tous les messages d'erreur
       return;
     }
@@ -64,15 +67,29 @@ export class ProjectForm {
     console.log('ProjectForm →', value);
     this.save.emit(value);
 
-    // 3. Réinitialiser le formulaire après une soumission réussie.
-    this.resetForm(form);
+    // 3. La réinitialisation est faite par le parent via resetForm() APRÈS la réussite de l'enregistrement
+    //    (en cas d'échec, la saisie de l'utilisateur est conservée).
   }
 
-  resetForm(form: NgForm): void {
-    const model = this.buildModel(this.project());
-    // Les champs sont groupés (ngModelGroup) : resetForm() attend la même structure.
-    form.resetForm(this.toFormValue(model));
-    this.model = model;
+  // TP7 : utilisé par unsavedChangesGuard — vrai si l'utilisateur a modifié un champ sans enregistrer.
+  hasUnsavedChanges(): boolean {
+    return this.ngForm()?.dirty ?? false;
+  }
+
+  // Réinitialise le formulaire (appelé par le parent après un enregistrement réussi).
+  resetForm(): void {
+    this.applyModel(this.buildModel(this.project()));
+  }
+
+  // Classes de bordure : rouge (invalide), verte (valide), neutre (intact).
+  fieldClass(c: { invalid: boolean | null; valid: boolean | null; touched: boolean | null; dirty: boolean | null }): string {
+    if (c.invalid && (c.touched || c.dirty)) {
+      return 'border-red-500 focus:ring-red-500/20';
+    }
+    if (c.valid && (c.touched || c.dirty)) {
+      return 'border-emerald-500 focus:ring-emerald-500/20';
+    }
+    return 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20';
   }
 
   private applyModel(model: ProjectModel): void {

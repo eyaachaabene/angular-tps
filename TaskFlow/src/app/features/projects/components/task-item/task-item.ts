@@ -1,14 +1,15 @@
 import { DatePipe, NgClass, NgStyle } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
 import { OverdueDirective } from '../../../../shared/directives/overdue.directive';
 import { TooltipDirective } from '../../../../shared/directives/tooltip.directive';
 import { DeadlinePipe } from '../../../../shared/pipes/deadline.pipe';
 import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
-import type { Task, TaskDelete, TaskEdit, TaskStatus, TaskStatusChange } from '../../models/task.model';
+import type { Task, TaskDelete, TaskStatus, TaskStatusChange } from '../../models/task.model';
 
 @Component({
-  imports: [DatePipe, DeadlinePipe, HighlightDirective, NgClass, NgStyle, OverdueDirective, TooltipDirective, TruncatePipe],
+  imports: [DatePipe, DeadlinePipe, HighlightDirective, NgClass, NgStyle, OverdueDirective, RouterLink, TooltipDirective, TruncatePipe],
   standalone: true,
   selector: 'app-task-item',
   templateUrl: './task-item.html',
@@ -21,7 +22,6 @@ export class TaskItem {
   projectId = input<number>();
   taskStatusChange = output<TaskStatusChange>();
   taskDelete = output<TaskDelete>();
-  taskEdit = output<TaskEdit>();
 
   deadlineColor = computed(() => {
     const task = this.task();
@@ -66,15 +66,6 @@ export class TaskItem {
       taskId: this.task().id,
       newStatus: this.nextStatus(),
     });
-  }
-
-  editTask(): void {
-    const projectId = this.projectId();
-    if (projectId === undefined) {
-      throw new Error('TaskItem requires a projectId to edit a task.');
-    }
-
-    this.taskEdit.emit({ projectId, task: this.task() });
   }
 
   deleteTask(): void {

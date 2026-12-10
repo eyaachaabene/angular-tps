@@ -51,8 +51,7 @@
       [tasks]="visibleTasks() | slice:0:3"
       [projectId]="project().id"
       (taskStatusChange)="taskStatusChange.emit($event)"
-      (taskDelete)="taskDelete.emit($event)"
-      (taskEdit)="taskEdit.emit($event)" />
+      (taskDelete)="taskDelete.emit($event)" />
   </div>
 
   <div class="mt-5 flex flex-wrap gap-2">
@@ -61,16 +60,19 @@
       type="button"
       (click)="selectProject()"
     >Sélectionner</button>
-    <button
+    <!-- TP7 : de vrais liens (routerLink) au lieu de boutons qui ouvraient un formulaire -->
+    <a
+      class="inline-flex min-h-10 items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+      [routerLink]="['/projects', project().id]"
+    >Voir le détail</a>
+    <a
       class="inline-flex min-h-10 items-center justify-center rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700"
-      type="button"
-      (click)="projectEdit.emit(project())"
-    >Modifier</button>
-    <button
+      [routerLink]="['/projects', project().id, 'edit']"
+    >Modifier</a>
+    <a
       class="inline-flex min-h-10 items-center justify-center rounded-md border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
-      type="button"
-      (click)="taskAdd.emit(project().id)"
-    >+ Tâche</button>
+      [routerLink]="['/projects', project().id, 'tasks', 'new']"
+    >Ajouter une tâche</a>
     <button
       class="inline-flex min-h-10 items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
       type="button"

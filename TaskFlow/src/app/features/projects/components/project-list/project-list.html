@@ -12,14 +12,14 @@
           class="w-full rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
           type="search"
           placeholder="Rechercher un projet..."
-          [(ngModel)]="searchTerm"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onSearch($event)"
         />
       </label>
-      <button
-        type="button"
+      <a
+        routerLink="/projects/new"
         class="rounded-md bg-emerald-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
-        (click)="openProjectForm()"
-      >+ Nouveau projet</button>
+      >+ Nouveau projet</a>
       <div class="flex flex-wrap gap-2" aria-label="Filtrer les tâches">
         @for (f of filters; track f) {
           <button
@@ -36,22 +36,6 @@
     </div>
     <p class="mt-6 text-sm text-slate-500">{{ filteredProjects().length }} projet(s)</p>
   </header>
-
-  <!-- TP6 : formulaires affichés dans une fenêtre modale -->
-  @if (projectForm(); as state) {
-    <div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 p-4">
-      <div class="w-full max-w-xl">
-        <app-project-form [project]="state.project" (save)="onProjectSave($event)" (cancel)="closeForms()" />
-      </div>
-    </div>
-  }
-  @if (taskForm(); as state) {
-    <div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 p-4">
-      <div class="w-full max-w-xl">
-        <app-task-form [task]="state.task" (save)="onTaskSave($event)" (cancel)="closeForms()" />
-      </div>
-    </div>
-  }
 
   @if (projectService.loading()) {
     <p>Chargement...</p>
@@ -71,9 +55,6 @@
           (projectSelected)="onProjectSelected($event)"
           (taskStatusChange)="onTaskStatusChange($event)"
           (taskDelete)="onTaskDelete($event)"
-          (taskEdit)="onTaskEdit($event)"
-          (taskAdd)="openTaskForm($event)"
-          (projectEdit)="openProjectForm($event)"
           (projectDelete)="onProjectDelete($event)"
         />
       }

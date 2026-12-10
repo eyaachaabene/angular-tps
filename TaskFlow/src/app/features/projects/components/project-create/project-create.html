@@ -1,0 +1,4 @@
+<div class="mx-auto max-w-xl space-y-4">
+  <a routerLink="/projects" class="text-sm font-semibold text-emerald-700 hover:underline">← Retour aux projets</a>
+  <app-project-form [saving]="saving()" [error]="error()" (save)="onSave($event)" (cancel)="onCancel()" />
+</div>

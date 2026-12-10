@@ -15,6 +15,7 @@
   <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
     {{ isEditMode ? 'Modifier le projet' : 'Nouveau projet' }}
   </h2>
+  <p class="-mt-3 text-xs text-slate-500"><span class="text-red-600">*</span> champ obligatoire</p>
 
   <!-- ===== Groupe 1 : informations générales ===== -->
   <fieldset ngModelGroup="general" #general="ngModelGroup" class="space-y-4">
@@ -28,7 +29,7 @@
 
     <!-- Nom : obligatoire, 3 caractères minimum -->
     <div>
-      <label for="project-name" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Nom du projet</label>
+      <label for="project-name" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Nom du projet <span class="text-red-600" title="Obligatoire" aria-hidden="true">*</span></label>
       <input
         id="project-name"
         name="name"
@@ -38,11 +39,7 @@
         [(ngModel)]="model.name"
         #name="ngModel"
         class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
-        [ngClass]="
-          name.invalid && (name.touched || name.dirty)
-            ? 'border-red-500 focus:ring-red-500/20'
-            : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
-        "
+        [ngClass]="fieldClass(name)"
       />
       @if (name.invalid && (name.touched || name.dirty)) {
         <p class="mt-1 text-xs text-red-600">
@@ -56,7 +53,7 @@
 
     <!-- Description : obligatoire, 10 caractères minimum -->
     <div>
-      <label for="project-description" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Description</label>
+      <label for="project-description" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Description <span class="text-red-600" title="Obligatoire" aria-hidden="true">*</span></label>
       <textarea
         id="project-description"
         name="description"
@@ -66,11 +63,7 @@
         [(ngModel)]="model.description"
         #description="ngModel"
         class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
-        [ngClass]="
-          description.invalid && (description.touched || description.dirty)
-            ? 'border-red-500 focus:ring-red-500/20'
-            : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
-        "
+        [ngClass]="fieldClass(description)"
       ></textarea>
       @if (description.invalid && (description.touched || description.dirty)) {
         <p class="mt-1 text-xs text-red-600">
@@ -85,7 +78,7 @@
     <div class="grid gap-4 sm:grid-cols-2">
       <!-- Statut : obligatoire -->
       <div>
-        <label for="project-status" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Statut</label>
+        <label for="project-status" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Statut <span class="text-red-600" title="Obligatoire" aria-hidden="true">*</span></label>
         <select
           id="project-status"
           name="status"
@@ -93,11 +86,7 @@
           [(ngModel)]="model.status"
           #status="ngModel"
           class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
-          [ngClass]="
-            status.invalid && (status.touched || status.dirty)
-              ? 'border-red-500 focus:ring-red-500/20'
-              : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
-          "
+          [ngClass]="fieldClass(status)"
         >
           <option value="" disabled>-- Choisir un statut --</option>
           @for (s of statuses; track s) {
@@ -111,7 +100,7 @@
 
       <!-- Date de début : obligatoire -->
       <div>
-        <label for="project-start" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Date de début</label>
+        <label for="project-start" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Date de début <span class="text-red-600" title="Obligatoire" aria-hidden="true">*</span></label>
         <input
           id="project-start"
           name="startDate"
@@ -120,11 +109,7 @@
           [(ngModel)]="model.startDate"
           #startDate="ngModel"
           class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
-          [ngClass]="
-            startDate.invalid && (startDate.touched || startDate.dirty)
-              ? 'border-red-500 focus:ring-red-500/20'
-              : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
-          "
+          [ngClass]="fieldClass(startDate)"
         />
         @if (startDate.invalid && (startDate.touched || startDate.dirty)) {
           <p class="mt-1 text-xs text-red-600">La date de début est obligatoire.</p>
@@ -145,7 +130,7 @@
 
     <!-- Budget : obligatoire, strictement supérieur à 0 -->
     <div>
-      <label for="project-budget" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Budget (TND)</label>
+      <label for="project-budget" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Budget (TND) <span class="text-red-600" title="Obligatoire" aria-hidden="true">*</span></label>
       <input
         id="project-budget"
         name="budget"
@@ -156,11 +141,7 @@
         [(ngModel)]="model.budget"
         #budget="ngModel"
         class="w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100"
-        [ngClass]="
-          budget.invalid && (budget.touched || budget.dirty)
-            ? 'border-red-500 focus:ring-red-500/20'
-            : 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20'
-        "
+        [ngClass]="fieldClass(budget)"
       />
       @if (budget.invalid && (budget.touched || budget.dirty)) {
         <p class="mt-1 text-xs text-red-600">
@@ -171,17 +152,29 @@
     </div>
   </fieldset>
 
+  @if (error(); as message) {
+    <p class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ message }}</p>
+  }
+
   <div class="flex flex-wrap gap-2">
-    <!-- Bouton désactivé tant que le formulaire est invalide -->
+    <!-- Désactivé tant que le formulaire est invalide ou pendant l'enregistrement -->
     <button
       type="submit"
-      [disabled]="form.invalid"
-      class="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
-    >{{ isEditMode ? 'Modifier le projet' : 'Ajouter le projet' }}</button>
+      [disabled]="form.invalid || saving()"
+      class="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      @if (saving()) {
+        <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
+        Enregistrement…
+      } @else {
+        {{ isEditMode ? 'Modifier le projet' : 'Ajouter le projet' }}
+      }
+    </button>
     <button
       type="button"
+      [disabled]="saving()"
       (click)="cancel.emit()"
-      class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+      class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
     >Annuler</button>
   </div>
 </form>

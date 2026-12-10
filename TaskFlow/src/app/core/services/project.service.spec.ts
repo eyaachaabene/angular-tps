@@ -43,8 +43,9 @@ describe('ProjectService (HTTP + formulaires)', () => {
     // modifier ce projet : l'URL doit utiliser l'id RÉEL du serveur
     service.updateProject(created!.id, { name: 'Renommé', ...base }).subscribe();
     const put = http.expectOne(`${api}/HV5Fjuqjs4Q`);
-    expect(put.request.method).toBe('PUT');
-    expect(put.request.body.id).toBe('HV5Fjuqjs4Q');
+    expect(put.request.method).toBe('PATCH');
+    expect('id' in put.request.body).toBe(false);
+    expect('tasks' in put.request.body).toBe(false); // PATCH : seulement les champs modifiés
     put.flush({});
     expect(latest[2].name).toBe('Renommé');
   });
@@ -59,29 +60,47 @@ describe('ProjectService (HTTP + formulaires)', () => {
     expect(idOf()).toBe(idOf());
   });
 
-  it('addTask : id unique sur tous les projets, PUT du projet complet, immuable', () => {
+  it('updateProject : erreur HTTP → Error lisible, état local inchangé', () => {
+    let message = '';
+    service.updateProject(1, { name: 'Zzz', ...base }).subscribe({ error: (e: Error) => (message = e.message) });
+    http.expectOne(`${api}/1`).flush('x', { status: 404, statusText: 'Not Found' });
+    expect(message).toBe('Élément introuvable sur le serveur.');
+    expect(latest[0].name).toBe('A');
+  });
+
+  it('addProject : serveur injoignable → message clair', () => {
+    let message = '';
+    service.addProject({ name: 'Q', ...base }).subscribe({ error: (e: Error) => (message = e.message) });
+    http.expectOne(api).error(new ProgressEvent('error'), { status: 0 });
+    expect(message).toContain('Serveur injoignable');
+    expect(latest).toHaveLength(2);
+  });
+
+  it('patchTasks : PATCH {tasks}, immuable, projet inconnu → erreur', () => {
     const before = latest[0];
-    service.addTask(1, { title: 'Nouvelle', priority: 'Haute', status: 'En attente', dueDate: '2026-12-01' }).subscribe();
-    const put = http.expectOne(`${api}/1`);
-    expect(put.request.method).toBe('PUT');
-    expect(put.request.body.tasks.map((t: { id: number }) => t.id)).toEqual([1, 3]); // 3 = max(1,2)+1
-    put.flush({});
+    service.patchTasks(1, (tasks) => [...tasks, { id: 9, title: 'N', priority: 'Basse', status: 'En attente' }]).subscribe();
+    const req = http.expectOne(`${api}/1`);
+    expect(req.request.method).toBe('PATCH');
+    expect(Object.keys(req.request.body)).toEqual(['tasks']);
+    req.flush({});
     expect(latest[0].tasks).toHaveLength(2);
-    expect(before.tasks).toHaveLength(1); // l'ancien objet n'a pas été muté
+    expect(before.tasks).toHaveLength(1);
+
+    let message = '';
+    service.patchTasks(99, (t) => t).subscribe({ error: (e: Error) => (message = e.message) });
+    expect(message).toBe('Projet introuvable.');
   });
 
-  it('updateTask : remplace seulement la tâche visée', () => {
-    service.updateTask(2, 2, { title: 'T2 bis', priority: 'Moyenne', status: 'En cours', dueDate: '2026-11-11' }).subscribe();
-    http.expectOne(`${api}/2`).flush({});
-    expect(latest[1].tasks[0]).toEqual({ id: 2, title: 'T2 bis', priority: 'Moyenne', status: 'En cours', dueDate: '2026-11-11' });
-    expect(latest[0].tasks[0].title).toBe('T1');
+  it('nextTaskId : max sur tous les projets + 1', () => {
+    expect(service.nextTaskId()).toBe(3);
   });
 
-  it('échec HTTP : l\'état local n\'est PAS modifié', () => {
-    let failed = false;
-    service.addTask(1, { title: 'Nope', priority: 'Haute', status: 'En attente', dueDate: '2026-12-01' }).subscribe({ error: () => (failed = true) });
-    http.expectOne(`${api}/1`).flush('err', { status: 500, statusText: 'Server Error' });
-    expect(failed).toBe(true);
-    expect(latest[0].tasks).toHaveLength(1);
+  it('getProject (resolver) : émet UNE fois le projet, ou undefined s\'il n\'existe pas', () => {
+    const found: (Project | undefined)[] = [];
+    service.getProject(2).subscribe({ next: (p) => found.push(p), complete: () => found.push(undefined) });
+    expect(found[0]?.name).toBe('B');
+    let missing: Project | undefined = latest[0];
+    service.getProject(99).subscribe((p) => (missing = p));
+    expect(missing).toBeUndefined();
   });
 });

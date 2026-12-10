@@ -5,6 +5,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserService } from '../../../../core/services/user.service';
 import type { Status, Task, TaskInput, TaskPriority } from '../../../projects/models/task.model';
 import type { User } from '../../../users/models/user.model';
+import { doneNeedsDueDate, notBlank, notInPast } from '../../validators/task.validators';
+
+type TaskField = 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'assigneeId';
 
 @Component({
   imports: [ReactiveFormsModule, NgClass],
@@ -15,6 +18,10 @@ import type { User } from '../../../users/models/user.model';
 export class TaskForm implements OnInit {
   // Mode création : aucune tâche reçue. Mode modification : le parent passe la tâche à éditer.
   task = input<Task | undefined>();
+  // Informations transmises par le parent : nom du projet concerné, enregistrement en cours, erreur.
+  projectName = input<string | undefined>();
+  saving = input(false);
+  error = input<string | null>(null);
   // Les données validées remontent au parent.
   save = output<TaskInput>();
   cancel = output<void>();
@@ -41,14 +48,19 @@ export class TaskForm implements OnInit {
 
   // REACTIVE FORM : le modèle est défini dans la classe avec FormBuilder.
   // Chaque champ = [valeur initiale, validateurs].
-  form = this.fb.nonNullable.group({
-    title: [this.defaults.title, [Validators.required, Validators.minLength(3)]],
-    description: [this.defaults.description, [Validators.maxLength(200)]],
-    priority: [this.defaults.priority, [Validators.required]],
-    status: [this.defaults.status, [Validators.required]],
-    dueDate: [this.defaults.dueDate, [Validators.required]],
-    assigneeId: [this.defaults.assigneeId as number | null], // facultatif : aucun validateur
-  });
+  form = this.fb.nonNullable.group(
+    {
+      title: [this.defaults.title, [Validators.required, Validators.minLength(3), notBlank]],
+      description: [this.defaults.description, [Validators.maxLength(200)]],
+      priority: [this.defaults.priority, [Validators.required]],
+      status: [this.defaults.status, [Validators.required]],
+      // notInPast tolère la date d'origine d'une tâche en cours de modification.
+      dueDate: [this.defaults.dueDate, [Validators.required, notInPast(() => this.task()?.dueDate)]],
+      assigneeId: [this.defaults.assigneeId as number | null], // facultatif : aucun validateur
+    },
+    // Validation de GROUPE : cohérence entre deux champs (statut ↔ échéance).
+    { validators: [doneNeedsDueDate] },
+  );
 
   constructor() {
     // Mode modification : patchValue() préremplit le formulaire avec la tâche reçue.
@@ -86,14 +98,39 @@ export class TaskForm implements OnInit {
   }
 
   // Un champ est "en erreur visible" s'il est invalide ET que l'utilisateur l'a touché.
-  showError(name: 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'assigneeId'): boolean {
+  showError(name: TaskField): boolean {
     const control = this.form.controls[name];
     return control.invalid && (control.touched || control.dirty);
   }
 
+  // Un champ obligatoire est "visiblement valide" s'il a été touché et ne contient pas d'erreur.
+  showValid(name: TaskField): boolean {
+    const control = this.form.controls[name];
+    return control.valid && (control.touched || control.dirty);
+  }
+
+  // Classes Tailwind de la bordure : rouge (invalide), verte (valide), neutre (intact).
+  fieldClass(name: TaskField): string {
+    if (this.showError(name)) {
+      return 'border-red-500 focus:ring-red-500/20';
+    }
+    if (this.showValid(name)) {
+      return 'border-emerald-500 focus:ring-emerald-500/20';
+    }
+    return 'border-slate-300 focus:border-emerald-700 focus:ring-emerald-700/20';
+  }
+
+  // Erreur de GROUPE affichée seulement si l'utilisateur a interagi avec le statut ou l'échéance.
+  get showGroupError(): boolean {
+    const { status, dueDate } = this.form.controls;
+    return (
+      !!this.form.errors?.['doneNeedsDueDate'] && (status.touched || status.dirty || dueDate.touched || dueDate.dirty)
+    );
+  }
+
   onSubmit(): void {
-    // 1. Vérifier la validité.
-    if (this.form.invalid) {
+    // 1. Vérifier la validité (la soumission avec la touche Entrée contourne le bouton désactivé).
+    if (this.form.invalid || this.saving()) {
       this.form.markAllAsTouched(); // fait apparaître toutes les erreurs
       return;
     }
@@ -111,10 +148,23 @@ export class TaskForm implements OnInit {
     };
     console.log('TaskForm →', value);
     this.save.emit(value);
+    // La réinitialisation se fait APRÈS la réussite de l'enregistrement : le parent appelle resetForm().
+    // En cas d'échec, l'utilisateur ne perd pas sa saisie.
+  }
 
-    // 3. Réinitialiser après succès (en modification, le parent referme le formulaire).
-    if (!this.isEditMode) {
-      this.form.reset(this.defaults);
-    }
+  // Réinitialise le formulaire (appelé par le parent après un enregistrement réussi).
+  resetForm(): void {
+    this.form.reset(this.isEditMode ? this.valuesOf(this.task()!) : this.defaults);
+  }
+
+  private valuesOf(task: Task) {
+    return {
+      title: task.title,
+      description: task.description ?? '',
+      priority: task.priority,
+      status: task.status,
+      dueDate: task.dueDate ?? '',
+      assigneeId: task.assigneeId ?? null,
+    };
   }
 }

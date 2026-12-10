@@ -1,0 +1,48 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  novalidate
+  class="space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700"
+>
+  <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Ajouter un commentaire</h3>
+
+  <div>
+    <label for="comment-author" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Auteur <span class="text-red-600" aria-hidden="true">*</span></label>
+    <input
+      id="comment-author"
+      type="text"
+      formControlName="author"
+      appShowError
+      class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-emerald-700/20 dark:bg-slate-900 dark:text-slate-100"
+    />
+  </div>
+
+  <div>
+    <label for="comment-email" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">E-mail <span class="text-red-600" aria-hidden="true">*</span></label>
+    <input
+      id="comment-email"
+      type="email"
+      formControlName="email"
+      appShowError
+      placeholder="adresse d'un membre de l'équipe"
+      class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-emerald-700/20 dark:bg-slate-900 dark:text-slate-100"
+    />
+  </div>
+
+  <div>
+    <label for="comment-content" class="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Commentaire <span class="text-red-600" aria-hidden="true">*</span></label>
+    <textarea
+      id="comment-content"
+      rows="3"
+      formControlName="content"
+      appShowError
+      class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-emerald-700/20 dark:bg-slate-900 dark:text-slate-100"
+    ></textarea>
+  </div>
+
+  <button
+    type="submit"
+    [disabled]="form.invalid || form.pending"
+    class="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+  >Ajouter commentaire</button>
+</form>

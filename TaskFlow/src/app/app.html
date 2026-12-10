@@ -1,25 +1,61 @@
 <app-notification-toast />
+
+<!-- Indicateur de chargement : visible entre NavigationStart et NavigationEnd/Cancel/Error -->
+@if (navigating()) {
+  <div class="fixed inset-x-0 top-0 z-50" role="status" aria-live="polite" data-testid="nav-loading">
+    <div class="h-1 w-full animate-pulse bg-emerald-600"></div>
+    <span class="sr-only">Chargement de la page…</span>
+  </div>
+}
+
 <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
   <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-    <header class="mb-6 flex justify-end gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
-      <button
-        type="button"
-        class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100"
-        (click)="theme.toggle()"
-      >{{ theme.isDark() ? '☀ Clair' : '🌙 Sombre' }}</button>
-      <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-800">
-        Favoris ({{ favorites.count() }})
-      </span>
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Navigation principale">
+        <!-- exact + ignore des query params : reste actif sur /projects?q=site, mais pas sur /projects/new -->
+        <a
+          routerLink="/projects"
+          routerLinkActive="bg-emerald-700 text-white"
+          [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }"
+          class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100"
+        >Projets</a>
+        <a
+          routerLink="/users"
+          routerLinkActive="bg-emerald-700 text-white"
+          class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100"
+        >Utilisateurs</a>
+        <a
+          routerLink="/favorites"
+          routerLinkActive="bg-emerald-700 text-white"
+          class="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-800"
+        >Favoris ({{ favorites.count() }})</a>
+        <a
+          routerLink="/admin"
+          routerLinkActive="bg-emerald-700 text-white"
+          class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100"
+        >Admin</a>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- AuthService simulé : bascule le signal isAdmin (utilisé par adminGuard) -->
+        <button
+          type="button"
+          class="rounded-full border border-slate-300 px-3 py-1 text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-100"
+          data-testid="toggle-admin"
+          (click)="auth.toggleAdmin()"
+        >Administrateur : {{ auth.isAdmin() ? 'oui' : 'non' }}</button>
+        <button
+          type="button"
+          class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          (click)="theme.toggle()"
+        >{{ theme.isDark() ? '☀ Clair' : '🌙 Sombre' }}</button>
+      </div>
     </header>
 
     <div class="flex flex-col gap-6 md:flex-row md:items-start">
       <div class="min-w-0 flex-1">
-        <app-view-toggle [view]="view()" (viewChange)="setView($event)" />
-        @if (view() === 'tasks') {
-          <app-project-list />
-        } @else {
-          <app-user-list />
-        }
+        <!-- Le routeur affiche ici le composant de la route active -->
+        <router-outlet />
       </div>
 
       <aside class="w-full rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700 md:mt-16 md:w-64 md:shrink-0">
